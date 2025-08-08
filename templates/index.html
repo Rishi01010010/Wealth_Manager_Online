@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WealthManager.online - Portfolio Analytics Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <h1 class="logo">WealthManager.online</h1>
+                <p class="subtitle">Portfolio Analytics Dashboard</p>
+            </div>
+        </header>
+
+        <!-- Portfolio Overview Cards -->
+        <section class="overview-section">
+            <h2 class="section-title">Portfolio Overview</h2>
+            <div class="overview-cards">
+                <div class="card overview-card">
+                    <div class="card-icon">💰</div>
+                    <div class="card-content">
+                        <h3>Total Value</h3>
+                        <p class="card-value" id="totalValue">₹0</p>
+                    </div>
+                </div>
+                <div class="card overview-card">
+                    <div class="card-icon">📈</div>
+                    <div class="card-content">
+                        <h3>Total Gain/Loss</h3>
+                        <p class="card-value" id="totalGainLoss">₹0</p>
+                        <p class="card-percentage" id="totalGainLossPercent">0%</p>
+                    </div>
+                </div>
+                <div class="card overview-card">
+                    <div class="card-icon">📊</div>
+                    <div class="card-content">
+                        <h3>Performance</h3>
+                        <p class="card-value" id="performancePercent">0%</p>
+                    </div>
+                </div>
+                <div class="card overview-card">
+                    <div class="card-icon">📋</div>
+                    <div class="card-content">
+                        <h3>Holdings</h3>
+                        <p class="card-value" id="holdingsCount">0</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Charts Section -->
+        <section class="charts-section">
+            <div class="charts-grid">
+                <!-- Asset Allocation -->
+                <div class="chart-container">
+                    <h3 class="chart-title">Asset Allocation by Sector</h3>
+                    <div class="chart-wrapper">
+                        <canvas id="sectorChart"></canvas>
+                    </div>
+                </div>
+                
+                <!-- Market Cap Distribution -->
+                <div class="chart-container">
+                    <h3 class="chart-title">Market Cap Distribution</h3>
+                    <div class="chart-wrapper">
+                        <canvas id="marketCapChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Performance Comparison -->
+        <section class="performance-section">
+            <h2 class="section-title">Performance Comparison</h2>
+            <div class="performance-container">
+                <div class="chart-container full-width">
+                    <h3 class="chart-title">Portfolio vs Benchmarks</h3>
+                    <div class="chart-wrapper">
+                        <canvas id="performanceChart"></canvas>
+                    </div>
+                </div>
+                
+                <!-- Performance Metrics -->
+                <div class="performance-metrics">
+                    <div class="metric-card">
+                        <h4>1 Month</h4>
+                        <div class="metric-values">
+                            <div class="metric-item">
+                                <span class="metric-label">Portfolio</span>
+                                <span class="metric-value" id="portfolio1m">0%</span>
+                            </div>
+                            <div class="metric-item">
+                                <span class="metric-label">Nifty 50</span>
+                                <span class="metric-value" id="nifty1m">0%</span>
+                            </div>
+                            <div class="metric-item">
+                                <span class="metric-label">Gold</span>
+                                <span class="metric-value" id="gold1m">0%</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="metric-card">
+                        <h4>3 Months</h4>
+                        <div class="metric-values">
+                            <div class="metric-item">
+                                <span class="metric-label">Portfolio</span>
+                                <span class="metric-value" id="portfolio3m">0%</span>
+                            </div>
+                            <div class="metric-item">
+                                <span class="metric-label">Nifty 50</span>
+                                <span class="metric-value" id="nifty3m">0%</span>
+                            </div>
+                            <div class="metric-item">
+                                <span class="metric-label">Gold</span>
+                                <span class="metric-value" id="gold3m">0%</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="metric-card">
+                        <h4>1 Year</h4>
+                        <div class="metric-values">
+                            <div class="metric-item">
+                                <span class="metric-label">Portfolio</span>
+                                <span class="metric-value" id="portfolio1y">0%</span>
+                            </div>
+                            <div class="metric-item">
+                                <span class="metric-label">Nifty 50</span>
+                                <span class="metric-value" id="nifty1y">0%</span>
+                            </div>
+                            <div class="metric-item">
+                                <span class="metric-label">Gold</span>
+                                <span class="metric-value" id="gold1y">0%</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Holdings Table -->
+        <section class="holdings-section">
+            <h2 class="section-title">Portfolio Holdings</h2>
+            <div class="table-container">
+                <div class="table-controls">
+                    <input type="text" id="searchInput" placeholder="Search stocks..." class="search-input">
+                    <select id="sortSelect" class="sort-select">
+                        <option value="symbol">Sort by Symbol</option>
+                        <option value="value">Sort by Value</option>
+                        <option value="gainLoss">Sort by Gain/Loss</option>
+                        <option value="gainLossPercent">Sort by % Change</option>
+                        <option value="sector">Sort by Sector</option>
+                    </select>
+                </div>
+                <div class="table-wrapper">
+                    <table class="holdings-table">
+                        <thead>
+                            <tr>
+                                <th>Symbol</th>
+                                <th>Name</th>
+                                <th>Quantity</th>
+                                <th>Avg Price</th>
+                                <th>Current Price</th>
+                                <th>Value</th>
+                                <th>Gain/Loss</th>
+                                <th>% Change</th>
+                                <th>Sector</th>
+                                <th>Market Cap</th>
+                            </tr>
+                        </thead>
+                        <tbody id="holdingsTableBody">
+                            <!-- Data will be populated by JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- Portfolio Insights -->
+        <section class="insights-section">
+            <h2 class="section-title">Portfolio Insights</h2>
+            <div class="insights-grid">
+                <div class="insight-card">
+                    <h3>Top Performer</h3>
+                    <div class="insight-content">
+                        <div class="stock-info">
+                            <span class="stock-symbol" id="topPerformerSymbol">-</span>
+                            <span class="stock-name" id="topPerformerName">-</span>
+                        </div>
+                        <div class="performance-info">
+                            <span class="performance-value positive" id="topPerformerGain">0%</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="insight-card">
+                    <h3>Worst Performer</h3>
+                    <div class="insight-content">
+                        <div class="stock-info">
+                            <span class="stock-symbol" id="worstPerformerSymbol">-</span>
+                            <span class="stock-name" id="worstPerformerName">-</span>
+                        </div>
+                        <div class="performance-info">
+                            <span class="performance-value negative" id="worstPerformerGain">0%</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="insight-card">
+                    <h3>Diversification Score</h3>
+                    <div class="insight-content">
+                        <div class="score-display">
+                            <span class="score-value" id="diversificationScore">0</span>
+                            <span class="score-max">/10</span>
+                        </div>
+                        <p class="score-description">Based on sector distribution</p>
+                    </div>
+                </div>
+                
+                <div class="insight-card">
+                    <h3>Risk Level</h3>
+                    <div class="insight-content">
+                        <div class="risk-indicator">
+                            <span class="risk-value" id="riskLevel">-</span>
+                        </div>
+                        <p class="risk-description">Based on portfolio volatility</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div id="loadingOverlay" class="loading-overlay">
+        <div class="loading-spinner"></div>
+        <p>Loading portfolio data...</p>
+    </div>
+
+    <!-- Error Modal -->
+    <div id="errorModal" class="modal">
+        <div class="modal-content">
+            <h3>Error</h3>
+            <p id="errorMessage">An error occurred while loading data.</p>
+            <button onclick="closeErrorModal()" class="btn btn-primary">Close</button>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+</body>
+</html>
