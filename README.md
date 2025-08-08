@@ -203,10 +203,6 @@ This project was developed with assistance from AI tools:
 
 This project is created for educational and demonstration purposes.
 
-## 📞 Support
-
-For any questions or issues, please refer to the code comments or create an issue in the repository.
-
 ---
 
 **Built with ❤️ using Python Flask and Vanilla JavaScript**
